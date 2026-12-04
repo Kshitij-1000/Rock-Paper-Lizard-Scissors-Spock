@@ -4,10 +4,12 @@ const T=[
  {k:'paper',n:'Paper',e:'📄',c:'#d9c48e',def:50},
  {k:'scissors',n:'Scissors',e:'✂️',c:'#ff5a36',def:120},
  {k:'lizard',n:'Lizard',e:'🦎',c:'#5cc46a',def:60},
- {k:'spock',n:'Spock',e:'🖖',c:'#f6c344',def:40}];
+ {k:'spock',n:'Spock',e:'🖖',c:'#f6c344',def:40},
+ {k:'anti',n:'Antimatter',e:'',c:'#8fa8ff',def:0}];
+const NT=5,A=5,ANTI_WIN=0.65; // antimatter is only dropped in from the Live count pane
 // BEATS[a] = types that a defeats (indices into T)
 const R=0,P=1,S=2,L=3,K=4;
-const BEATS=[[L,S],[R,K],[P,L],[K,P],[S,R]];
+const BEATS=[[L,S],[R,K],[P,L],[K,P],[S,R],[]];
 const beats=(a,b)=>BEATS[a].includes(b);
 const SPEEDS=[1,2,4,8];
 const BASE=0.11, MAXV=0.9, STEP=1/120;
@@ -32,11 +34,11 @@ const $=id=>document.getElementById(id);
 const field=$('field'),cv=$('cv'),ctx=cv.getContext('2d'),hist=$('hist'),hctx=hist.getContext('2d');
 let objs=[],rad=0.017,baseRad=0.017,zoom=1,running=false,speedIx=0,simT=0,acc=0,last=0,sprites=[],px=1,history=[],histTick=0,done=false;
 
-$('setup').innerHTML=T.map((t,i)=>`<div class="inp"><span class="e" aria-hidden="true">${t.e}</span><label for="in${i}">${t.n}</label><input id="in${i}" type="number" min="0" max="600" step="1" value="${t.def}" inputmode="numeric"></div>`).join('');
-$('board').innerHTML=T.map((t,i)=>`<div class="sc" id="sc${i}"><span class="e" aria-hidden="true">${t.e}</span><span class="n">${t.n}</span><span class="c" id="c${i}">0</span><span class="b">beats ${BEATS[i].map(j=>T[j].e).join(' ')}</span><span class="bar"><i id="b${i}" style="background:${t.c};width:0"></i></span></div>`).join('');
+$('setup').innerHTML=T.slice(0,NT).map((t,i)=>`<div class="inp"><span class="e" aria-hidden="true">${t.e}</span><label for="in${i}">${t.n}</label><input id="in${i}" type="number" min="0" max="600" step="1" value="${t.def}" inputmode="numeric"></div>`).join('');
+$('board').innerHTML=T.map((t,i)=>`<div class="sc${i===A?' am':''}" id="sc${i}"><span class="e" aria-hidden="true">${i===A?'<span class="orb"></span>':t.e}</span><span class="n">${t.n}</span><span class="c" id="c${i}">0</span><span class="b">${i===A?'wins 65% of contacts':'beats '+BEATS[i].map(j=>T[j].e).join(' ')}</span><span class="bar"><i id="b${i}" style="background:${t.c};width:0"></i></span></div>`).join('');
 $('speed').innerHTML=SPEEDS.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${s}×</button>`).join('');
 
-function readCounts(){return T.map((t,i)=>{const v=Math.floor(+$('in'+i).value||0);return Math.max(0,Math.min(600,v))})}
+function readCounts(){return T.slice(0,NT).map((t,i)=>{const v=Math.floor(+$('in'+i).value||0);return Math.max(0,Math.min(600,v))})}
 
 function spawn(){
  const cnt=readCounts(),N=cnt.reduce((a,b)=>a+b,0);
@@ -60,6 +62,9 @@ function buildSprites(){
  const size=Math.max(4,Math.round(rad*2.3*W*px));
  sprites=T.map(t=>{const c=document.createElement('canvas');c.width=c.height=size+4;const g=c.getContext('2d');
   g.textAlign='center';g.textBaseline='middle';g.font=`${Math.round(size*0.86)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  if(t.k==='anti'){const m=c.width/2,gr=g.createRadialGradient(m*0.85,m*0.8,0,m,m,m);
+   gr.addColorStop(0,'#ffffff');gr.addColorStop(0.25,'#e6edff');gr.addColorStop(0.5,'#93aaff');gr.addColorStop(0.75,'#2f45e0');gr.addColorStop(1,'rgba(20,30,160,0)');
+   g.fillStyle=gr;g.beginPath();g.arc(m,m,m,0,7);g.fill();return c}
   g.fillText(t.e,c.width/2,c.height/2+size*0.06);return c});
 }
 
@@ -100,7 +105,9 @@ function step(dt){
     const d=Math.sqrt(dd)||1e-6,nx=dx/d,ny=dy/d,ov=(2*rad-d)/2;
     a.x-=nx*ov;a.y-=ny*ov;o.x+=nx*ov;o.y+=ny*ov;
     if(a.t!==o.t){
-     const [w,l]=beats(a.t,o.t)?[a,o]:[o,a];
+     let w,l;
+     if(a.t===A||o.t===A){const am=a.t===A?a:o,ot=am===a?o:a;[w,l]=Math.random()<ANTI_WIN?[am,ot]:[ot,am]}
+     else [w,l]=beats(a.t,o.t)?[a,o]:[o,a];
      l.t=w.t;l.flash=0.35;
      // winner loses momentum and heads off in a random direction
      const ang=Math.random()*Math.PI*2,s=Math.hypot(w.vx,w.vy)*0.4;
@@ -131,7 +138,7 @@ function draw(){
  if(drag.on){ctx.strokeStyle='#ffffff55';ctx.lineWidth=2*px;ctx.beginPath();ctx.arc(drag.x*W,drag.y*W,TURB_R*W,0,7);ctx.stroke()}
 }
 
-function counts(){const c=[0,0,0,0,0];for(const o of objs)c[o.t]++;return c}
+function counts(){const c=T.map(()=>0);for(const o of objs)c[o.t]++;return c}
 function record(){history.push(counts());if(history.length>400){history=history.filter((_,i)=>i%2===0)}}
 function updateBoard(){
  const c=counts(),N=objs.length;
@@ -141,7 +148,7 @@ function updateBoard(){
  const alive=c.filter(v=>v>0).length;
  if(!done&&N===0){$('bannerText').innerHTML='The arena is empty<small>Add some objects and press Start</small>';$('banner').classList.add('on')}
  else if(!done&&alive===1&&simT>0){done=true;const w=c.findIndex(v=>v>0);
-  $('bannerText').innerHTML=`${T[w].e} ${T[w].n} takes the field<small>All ${N} objects in ${simT.toFixed(1)} s</small>`;$('banner').classList.add('on');
+  $('bannerText').innerHTML=`${T[w].e} ${T[w].n} ${w===A?'consumes':'takes'} the field<small>All ${N} objects in ${simT.toFixed(1)} s</small>`;$('banner').classList.add('on');
   running=false;$('pause').textContent='Resume'}
  else if(alive!==1&&N>0)$('banner').classList.remove('on');
 }
@@ -174,8 +181,8 @@ function loop(now){
 function setRunning(v){running=v;$('pause').textContent=v?'Pause':'Resume';updateBoard()}
 $('start').onclick=()=>{spawn();$('start').textContent='Restart';setRunning(true)};
 $('pause').onclick=()=>{if(done)return;if(!objs.length&&!running){$('start').click();return}setRunning(!running)};
-$('preset').onclick=()=>T.forEach((t,i)=>$('in'+i).value=t.def);
-$('rand').onclick=()=>T.forEach((t,i)=>$('in'+i).value=Math.random()<0.15?0:Math.floor(Math.random()*120));
+$('preset').onclick=()=>T.slice(0,NT).forEach((t,i)=>$('in'+i).value=t.def);
+$('rand').onclick=()=>T.slice(0,NT).forEach((t,i)=>$('in'+i).value=Math.random()<0.15?0:Math.floor(Math.random()*120));
 $('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;setSpeed(+b.dataset.i)};
 function setSpeed(i){speedIx=i;document.querySelectorAll('#speed button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));updateBoard()}
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'&&e.key===' ')return;
@@ -189,7 +196,7 @@ let ghost=null;
 $('board').addEventListener('pointerdown',e=>{
  const h=e.target.closest('.sc.out .e');if(!h)return;e.preventDefault();
  const ty=+h.parentElement.id.slice(2);
- ghost=document.createElement('div');ghost.className='ghost';ghost.textContent=T[ty].e;ghost.dataset.t=ty;document.body.appendChild(ghost);
+ ghost=document.createElement('div');ghost.className='ghost';if(ty===A)ghost.innerHTML='<span class="orb"></span>';else ghost.textContent=T[ty].e;ghost.dataset.t=ty;document.body.appendChild(ghost);
  moveGhost(e);
 });
 function moveGhost(e){if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'}}

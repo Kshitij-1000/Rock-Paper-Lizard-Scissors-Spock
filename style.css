@@ -39,7 +39,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .lbl{font-size:13px;color:var(--mute);margin:14px 0 4px}
 .speed button{flex:1 1 0;padding:8px 4px}
 .note{font-size:13px;color:var(--mute);margin:12px 0 0}
-.sc{display:grid;grid-template-columns:30px 1fr auto;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.sc{display:grid;grid-template-columns:30px 1fr auto;gap:2px 10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
 .sc .e{font-size:24px;grid-row:span 2;text-align:center}
 .sc .n{font-weight:500}.sc .c{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;text-align:right}
 .sc .bar{grid-column:2/4;height:7px;border-radius:4px;background:var(--line);overflow:hidden}
@@ -51,7 +51,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .ghost{position:fixed;z-index:9;font-size:34px;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 6px #0006)}
 @keyframes nudge{50%{transform:scale(1.12)}}
 .tot{display:flex;justify-content:space-between;margin-top:10px;font-weight:700}
-.chart{position:relative;height:90px;margin-top:12px;border-radius:10px;background:var(--bg);overflow:hidden}
+.chart{position:relative;height:64px;margin-top:10px;border-radius:10px;background:var(--bg);overflow:hidden}
 .chart canvas{position:absolute;inset:0;width:100%;height:100%}
 @media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr);justify-items:center}
 .field{--side:min(96vw,84vh)}.pane{max-width:520px}.left,.right{justify-self:center}.field{order:-1}.right{order:3}}
@@ -126,3 +126,9 @@ header{position:relative}
 /* emoji size slider */
 .zl{display:flex;justify-content:space-between}.zl output{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--acc);cursor:pointer}
+
+/* antimatter */
+.orb{display:inline-block;width:24px;height:24px;border-radius:50%;vertical-align:middle;
+background:radial-gradient(circle at 42% 38%,#fff 0 12%,#e6edff 25%,#93aaff 50%,#2f45e0 76%,#1a2ab0 100%);box-shadow:0 0 10px #8fa8ff,0 0 3px #fff inset}
+.ghost .orb{width:34px;height:34px}
+.sc.am{border-top:1px dashed var(--line);margin-top:4px}
