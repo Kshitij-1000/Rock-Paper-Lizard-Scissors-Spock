@@ -36,7 +36,7 @@ Add the five objects as many as you want or click "random":
 - JavaScript
 
 ## 🚀 Start here
-  [Play the Game](rockpaperlizardscissorspock.netlify.app)
+  [Play the Game](https://rockpaperlizardscissorspock.netlify.app/)
   OR
 1. Clone this repo:
 
