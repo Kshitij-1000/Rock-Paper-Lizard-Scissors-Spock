@@ -1,6 +1,6 @@
 # Rock Paper Lizard Scissors Spock
 
-[Play the Game](rockpaperlizardscissorspock.netlify.app)
+rockpaperlizardscissorspock.netlify.app
 
 A browser-based implementation of the extended Rock Paper Scissors game, featuring five possible moves: Rock, Paper, Scissors, Lizard, and Spock.
 Random initialization or give a number. Slider to zoom in and out on the game view area. Speed up or down as you wish. If an object disappears from the screen completely, just drag and drop one from the tally bar and it would resume it's journey till it is eliminated again. You can slide your cursor (and/or finger) across the viewing area to move the objects around. You can also enjoy and have fun while playing if you are into that sort of thing.
