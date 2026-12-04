@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rock Paper Scissors Lizard Spock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg" id="bg" aria-hidden="true"></div>
+<header>
+<div class="logo"><h1>Rock Paper Scissors Lizard Spock</h1><span class="flare" aria-hidden="true"></span><span class="flare f2" aria-hidden="true"></span></div>
+<div class="modes"><button id="themeBtn" type="button">Dark mode</button><button id="hcBtn" type="button" aria-pressed="false">Contrast</button></div>
+<p>Set the armies, press Start, and drag across the arena to stir things up.</p>
+</header>
+<main class="wrap">
+<section class="pane left" aria-label="Setup">
+<h2>Armies</h2>
+<form id="setup"></form>
+<div class="row"><button class="pri" id="start" type="button">Start</button><button id="pause" type="button">Pause</button></div>
+<div class="row"><button id="preset" type="button">Sample values</button><button id="rand" type="button">Random</button></div>
+<div class="lbl">Speed</div>
+<div class="row speed" id="speed"></div>
+<label class="lbl zl" for="zoom">Emoji size <output id="zoomOut">100%</output></label>
+<input type="range" id="zoom" min="20" max="110" step="1" value="100">
+<p class="note">Any count can be 0. Space pauses, F cycles speed.</p>
+</section>
+<div class="field" id="field">
+<canvas id="cv"></canvas>
+<div class="hud" id="hud"></div>
+<div class="banner" id="banner"><b id="bannerText"></b></div>
+</div>
+<section class="pane right" aria-label="Live count">
+<h2>Live count</h2>
+<div id="board"></div>
+<div class="tot"><span>Total</span><span id="total">0</span></div>
+<div class="chart"><canvas id="hist"></canvas></div>
+</section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
