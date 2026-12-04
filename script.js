@@ -6,7 +6,7 @@ const T=[
  {k:'lizard',n:'Lizard',e:'🦎',c:'#5cc46a',def:60},
  {k:'spock',n:'Spock',e:'🖖',c:'#f6c344',def:40},
  {k:'anti',n:'Antimatter',e:'',c:'#8fa8ff',def:0}];
-const NT=5,A=5,ANTI_WIN=0.65; // antimatter is only dropped in from the Live count pane
+const NT=5,A=5;let antiWin=0.65; // antimatter is only dropped in from the Live count pane
 // BEATS[a] = types that a defeats (indices into T)
 const R=0,P=1,S=2,L=3,K=4;
 const BEATS=[[L,S],[R,K],[P,L],[K,P],[S,R],[]];
@@ -35,7 +35,8 @@ const field=$('field'),cv=$('cv'),ctx=cv.getContext('2d'),hist=$('hist'),hctx=hi
 let objs=[],rad=0.017,baseRad=0.017,zoom=1,running=false,speedIx=0,simT=0,acc=0,last=0,sprites=[],px=1,history=[],histTick=0,done=false;
 
 $('setup').innerHTML=T.slice(0,NT).map((t,i)=>`<div class="inp"><span class="e" aria-hidden="true">${t.e}</span><label for="in${i}">${t.n}</label><input id="in${i}" type="number" min="0" max="600" step="1" value="${t.def}" inputmode="numeric"></div>`).join('');
-$('board').innerHTML=T.map((t,i)=>`<div class="sc${i===A?' am':''}" id="sc${i}"><span class="e" aria-hidden="true">${i===A?'<span class="orb"></span>':t.e}</span><span class="n">${t.n}</span><span class="c" id="c${i}">0</span><span class="b">${i===A?'wins 65% of contacts':'beats '+BEATS[i].map(j=>T[j].e).join(' ')}</span><span class="bar"><i id="b${i}" style="background:${t.c};width:0"></i></span></div>`).join('');
+$('board').innerHTML=T.map((t,i)=>`<div class="sc${i===A?' am':''}" id="sc${i}"><span class="e" aria-hidden="true">${i===A?'<span class="orb"></span>':t.e}</span><span class="n">${t.n}</span><span class="c" id="c${i}">0</span><span class="b"${i===A?' id="amText"':''}>${i===A?'wins 65% of contacts':'beats '+BEATS[i].map(j=>T[j].e).join(' ')}</span><span class="bar"><i id="b${i}" style="background:${t.c};width:0"></i></span>${i===A?'<label class="amw"><span>Win chance <output id="amOut">65%</output></span><input type="range" id="amWin" min="10" max="100" step="1" value="65" aria-label="Antimatter win chance"></label>':''}</div>`).join('');
+$('amWin').addEventListener('input',e=>{antiWin=+e.target.value/100;$('amOut').textContent=e.target.value+'%';$('amText').textContent=`wins ${e.target.value}% of contacts`});
 $('speed').innerHTML=SPEEDS.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${s}×</button>`).join('');
 
 function readCounts(){return T.slice(0,NT).map((t,i)=>{const v=Math.floor(+$('in'+i).value||0);return Math.max(0,Math.min(600,v))})}
@@ -106,7 +107,7 @@ function step(dt){
     a.x-=nx*ov;a.y-=ny*ov;o.x+=nx*ov;o.y+=ny*ov;
     if(a.t!==o.t){
      let w,l;
-     if(a.t===A||o.t===A){const am=a.t===A?a:o,ot=am===a?o:a;[w,l]=Math.random()<ANTI_WIN?[am,ot]:[ot,am]}
+     if(a.t===A||o.t===A){const am=a.t===A?a:o,ot=am===a?o:a;[w,l]=Math.random()<antiWin?[am,ot]:[ot,am]}
      else [w,l]=beats(a.t,o.t)?[a,o]:[o,a];
      l.t=w.t;l.flash=0.35;
      // winner loses momentum and heads off in a random direction
